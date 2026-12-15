@@ -14,8 +14,7 @@
  * The composer's own Send keeps its normal meaning and clears the staging.
  *
  * Placement follows the public slot contract only:
- *   - `conversation.hero.options`   new-session row, after the preset control
- *   - `conversation.input.left`     composer tool row, non-blank sessions
+ *   - `conversation.input.left`     composer tool row, new and existing sessions
  *   - `conversation.input.dock`     the staging bar above the card
  * Fixed overlays portal to the document body because the composer is their
  * containing block.
@@ -121,7 +120,7 @@ window.__ModuleLoader__.load({
   border: 0;
   border-radius: var(--dsw-radius-sm);
   background: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-label-secondary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -697,9 +696,9 @@ window.__ModuleLoader__.load({
 
     /**
      * The clock control: shows the staged time, and opens the time panel.
-     * @param props - standard Session props plus the placement variant.
+     * @param props - standard Session props.
      */
-    function ClockTrigger({ t, sessionId, variant, useSession }) {
+    function ClockTrigger({ t, sessionId, useSession }) {
       const armed = useArmed(sessionId)
       const blank = useSession(state => state.blank)
       const [open, setOpen] = useState(false)
@@ -716,7 +715,6 @@ window.__ModuleLoader__.load({
           ref: anchorRef,
           type: 'button',
           className: 'dss-trigger',
-          'data-variant': variant,
           'data-armed': armed === undefined ? undefined : '',
           'aria-haspopup': 'dialog',
           'aria-expanded': open,
@@ -737,13 +735,6 @@ window.__ModuleLoader__.load({
             onClose: () => { setOpen(false) },
           })
           : null)
-    }
-
-    /** Composer-row clock: hidden on the blank home, which already shows the hero one. */
-    function ComposerClock(props) {
-      const blank = props.useSession(state => state.blank)
-      if (blank) return null
-      return h(ClockTrigger, { ...props, variant: 'inline' })
     }
 
     /* ------------------------------------------------------- staging bar */
@@ -926,19 +917,12 @@ window.__ModuleLoader__.load({
         ctx.effect(() => mountStyles(), `${NAME}: styles`)
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), `${NAME}: dictionaries`)
 
-        ctx.slots.inject('conversation.hero.options', () => ctx.slots.register({
-          name: 'conversation.hero.options',
-          id: 'schedule-send',
-          order: 100,
-          locale: NS,
-        }, props => h(ClockTrigger, { ...props, variant: 'hero' })))
-
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
           name: 'conversation.input.left',
           id: 'schedule-send',
           order: 100,
           locale: NS,
-        }, ComposerClock))
+        }, ClockTrigger))
 
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
           name: 'conversation.input.dock',

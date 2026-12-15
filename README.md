@@ -38,10 +38,11 @@ dsh plugin --profile web add dsh-schedule-send
 
 ![待安排](docs/staged.png)
 
+> 截图拍于位置统一之前：图中「定时发送」在新会话首页右上方；现在它在输入框工具行里。
+
 1. 在输入框里写好要做的事。定时任务会把**这段原文**在到点时发给模型，所以按「第一次收到这条请求」的口吻写全：目标、范围、产出、约束。
 2. 点「定时发送」：
-   - 新会话首页：在输入框上方那行，「标准模式」右边；
-   - 已有会话：在输入框左下角，「完全权限」后面。
+   在输入框工具行里，访问模式控件之后；新建会话和已有会话位置相同。
 3. 面板里只有一个快捷时间，就是按**北京时间**算的下一个 12:00 或 18:00（工作日是谷时起点）：
    - 北京时间 12:00 前是今天 12:00；
    - 北京时间 12:00 后是今天 18:00；
@@ -49,7 +50,7 @@ dsh plugin --profile web add dsh-schedule-send
 
    面板显示的是换算后的本地时间。要别的时刻选「其他时间」（最远 24 小时，按本地时间理解）。现在已经在谷时的话，直接回车就行，不需要定时任务。
 4. 输入框上方出现待安排条，点「安排发送」才会创建任务。草稿清空，提示「已安排在 今天 18:00 发送」。
-5. 到点后消息才投递，模型开始干活。投递位置看你是在哪种输入框里安排的：
+5. 到点后消息才投递，模型开始干活。投递位置看你是在新建会话首页还是已有会话里安排的：
    - 已有会话：投递到这条会话，接着原来的上下文往下做；
    - 新会话首页：到点新建一条会话，从这段原文开始。
 
@@ -86,7 +87,7 @@ dsh plugin --profile web remove dsh-schedule-send
 纯 JavaScript，没有构建步骤：
 
 - `index.js`：Host 半边，`inject = ['schedule']`，没有逻辑。
-- `client.js`：全部界面。通过 `ctx.slots` 注册到 `conversation.hero.options`、`conversation.input.left` 和 `conversation.input.dock`，用 `ctx.remote.schedule.create()` 建任务。
+- `client.js`：全部界面。通过 `ctx.slots` 注册到 `conversation.input.left` 和 `conversation.input.dock`，用 `ctx.remote.schedule.create()` 建任务。
 - `locale/*.json`：插件列表里的标题与说明。
 - `cordis.patch.yml`：bundle 的 patch 层，插入 plugin 行。
 

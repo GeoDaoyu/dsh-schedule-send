@@ -55,12 +55,15 @@ half only waits for the `schedule` service and keeps no state of its own.
 
 ![Staged time](docs/staged.png)
 
+> The screenshots predate the unified placement: the trigger is shown at the
+> top right of the new-session home. It now sits in the composer tool row.
+
 1. Write the task in the composer. The scheduled task sends **that text** to the
    model at the chosen time, so write it the way you would write a first
    message: goal, scope, output, constraints.
-2. Click **Schedule send** — on the new-session home it sits in the row above
-   the composer, after the preset control; inside a conversation it sits in the
-   composer tool row after the access-mode control.
+2. Click **Schedule send** in the composer tool row, after the access-mode
+   control. It sits in the same place on the new-session home and inside a
+   conversation.
 3. The panel has a single quick time: the **next 12:00 or 18:00 in Beijing
    time** (the off-peak start on workdays). The panel shows it in your local
    time.
@@ -138,9 +141,8 @@ Plain JavaScript, no build step:
 
 - `index.js` — Host half: `inject = ['schedule']` and no logic.
 - `client.js` — the whole UI. It registers through `ctx.slots` into
-  `conversation.hero.options`, `conversation.input.left`, and
-  `conversation.input.dock`, and creates tasks with
-  `ctx.remote.schedule.create()`.
+  `conversation.input.left` and `conversation.input.dock`, and creates tasks
+  with `ctx.remote.schedule.create()`.
 - `locale/*.json` — the title and description shown in the plugin list.
 - `cordis.patch.yml` — the bundle patch that inserts the plugin row.
 

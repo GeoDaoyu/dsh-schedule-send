@@ -140,8 +140,6 @@ window.__ModuleLoader__.load({
 @media (hover: hover) { .dss-trigger[data-armed]:hover { background: var(--dsw-alias-state-business-tertiary); } }
 .dss-trigger-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dss-glyph { flex: none; }
-.dss-chevron { flex: none; color: var(--dsw-alias-label-tertiary); }
-.dss-trigger[data-armed] .dss-chevron { color: var(--dsw-alias-state-business-primary); }
 
 .dss-panel {
   position: fixed;
@@ -516,17 +514,6 @@ window.__ModuleLoader__.load({
       }))
     }
 
-    function ChevronIcon() {
-      return h('svg', {
-        className: 'dss-chevron', width: 12, height: 12, viewBox: '0 0 16 16',
-        fill: 'none', 'aria-hidden': true,
-      },
-      h('path', {
-        d: 'M4.5 6.5 8 10l3.5-3.5', stroke: 'currentColor', strokeWidth: 1.4,
-        strokeLinecap: 'round', strokeLinejoin: 'round',
-      }))
-    }
-
     function CheckIcon({ size = 14 }) {
       return h('svg', {
         className: 'dss-glyph', width: size, height: size, viewBox: '0 0 16 16',
@@ -723,8 +710,7 @@ window.__ModuleLoader__.load({
           onClick: () => { setOpen(value => !value) },
         },
         h(ClockIcon, { size: 14 }),
-        h('span', { className: 'dss-trigger-label' }, label),
-        h(ChevronIcon, null)),
+        h('span', { className: 'dss-trigger-label' }, label)),
         open
           ? h(TimePanel, {
             anchorRef,

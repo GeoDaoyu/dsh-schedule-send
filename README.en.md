@@ -113,7 +113,7 @@ half only waits for the `schedule` service and keeps no state of its own.
   own Send runs the draft now and clears it. Created tasks are durable.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
-- Requires DSH 0.2.2-rc.1 or later with `@deepseek-ai/dsh-schedule` present
+- Requires DSH 0.3.0-rc.2 or later within 0.3.x with `@deepseek-ai/dsh-schedule` present
   (shipped by `dsh-base` and `dsh-web-app`). Without that service the composer
   control does not appear.
 

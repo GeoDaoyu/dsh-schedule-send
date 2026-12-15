@@ -69,7 +69,7 @@ dsh plugin --profile web add dsh-schedule-send
 - 时间按浏览器所在时区（IANA 名称，例如 `Asia/Shanghai`）解释；换机器或换时区会按当时的浏览器时区计算。
 - 选好但还没点「安排发送」的时间只是「待安排」状态，存在当前标签页的 sessionStorage 里，刷新还在，但它不是任务；直接点输入框的发送键会立即执行并清掉这个状态。已经创建的任务是持久的。
 - Host 必须开着才会投递；停机期间到期的那次，会在下次启动时补投一次。
-- 需要 DSH 0.2.2-rc.1 及以上，且配置里要有 `@deepseek-ai/dsh-schedule`（`dsh-base` / `dsh-web-app` 自带）；没有这个服务时插件不会显示。
+- 需要 DSH 0.3.0-rc.2 及以上（仅 0.3.x），且配置里要有 `@deepseek-ai/dsh-schedule`（`dsh-base` / `dsh-web-app` 自带）；没有这个服务时插件不会显示。
 
 ## 卸载
 

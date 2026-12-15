@@ -7,10 +7,10 @@ have it start later.
 
 ## Why this plugin exists
 
-DeepSeek bills tokens by time of day. On workdays (public holidays excluded),
-9:00–12:00 and 14:00–18:00 are peak; the rest is off-peak, at half the peak
-price. Most of my work is not urgent and a few hours' delay costs nothing, so
-I kept moving execution into the off-peak window.
+DeepSeek bills tokens by time of day. In Beijing time, on workdays (public
+holidays excluded), 9:00–12:00 and 14:00–18:00 are peak; the rest is off-peak,
+at half the peak price. Most of my work is not urgent and a few hours' delay
+costs nothing, so I kept moving execution into the off-peak window.
 
 Telling dsh "run this at 12:00" does not work. It does not wait: that turn
 starts reading files, searching, and planning immediately, so the most
@@ -61,14 +61,16 @@ half only waits for the `schedule` service and keeps no state of its own.
 2. Click **Schedule send** — on the new-session home it sits in the row above
    the composer, after the preset control; inside a conversation it sits in the
    composer tool row after the access-mode control.
-3. The panel has a single quick time: the **next off-peak start**.
-   - Before 12:00: today at 12:00.
-   - After 12:00: today at 18:00.
-   - After 18:00: tomorrow at 12:00.
+3. The panel has a single quick time: the **next 12:00 or 18:00 in Beijing
+   time** (the off-peak start on workdays). The panel shows it in your local
+   time.
+   - Before 12:00 Beijing time: today at 12:00.
+   - After 12:00 Beijing time: today at 18:00.
+   - After 18:00 Beijing time: tomorrow at 12:00.
 
-   Pick **Another time** for anything else (up to 24 hours ahead). If you are
-   already inside an off-peak window, just press Enter — no scheduled task
-   needed.
+   Pick **Another time** for anything else (up to 24 hours ahead, entered in
+   your local time). If you are already inside an off-peak window, just press
+   Enter — no scheduled task needed.
 4. A staging bar appears above the composer. Only its **Schedule** button
    creates the task. The draft then clears and the bar reports the scheduled
    time.
@@ -93,9 +95,9 @@ half only waits for the `schedule` service and keeps no state of its own.
 
 - One-shot `at` tasks only; there are no recurrence rules. Use the Automation
   tasks page or `schedule_create` for recurring work.
-- The quick time is simply the nearer of 12:00 and 18:00. It does not know
-  about workdays, public holidays, or whether you are already off-peak; if you
-  are, just send the message now.
+- The quick time picks the next 12:00 or 18:00 in Beijing time and shows it
+  locally. It does not know about workdays, public holidays, or whether you are
+  already off-peak; if you are, just send the message now.
 - Times can be at most 24 hours ahead; build longer-range work in Automation
   tasks.
 - The delivery target follows the composer: an existing conversation receives
@@ -106,16 +108,18 @@ half only waits for the `schedule` service and keeps no state of its own.
   and `/` commands or `@` references travel as plain text instead of running or
   resolving.
 - The task title is the first line of the draft, truncated to 60 characters.
-- Times are interpreted in the browser's IANA time zone (for example
-  `Asia/Shanghai`).
+- The actual task time uses the browser's IANA time zone (for example
+  `Asia/Shanghai`); the quick 12:00 / 18:00 slots always mean Beijing time.
+  Changing machine or time zone changes the local display and how a custom time
+  is read.
 - A picked time is only a staging state: it is kept in this tab's
   sessionStorage, survives a refresh, and is not a task. Pressing the composer's
   own Send runs the draft now and clears it. Created tasks are durable.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
-- Requires DSH 0.3.0-rc.2 or later within 0.3.x with `@deepseek-ai/dsh-schedule` present
-  (shipped by `dsh-base` and `dsh-web-app`). Without that service the composer
-  control does not appear.
+- Requires DSH 0.3.0-rc.2 or later within 0.3.x with
+  `@deepseek-ai/dsh-schedule` present (shipped by `dsh-base` and `dsh-web-app`).
+  Without that service the composer control does not appear.
 
 ## Uninstall
 

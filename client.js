@@ -5,8 +5,9 @@
  * above the composer then turns the current draft into a one-shot task on the
  * official @deepseek-ai/dsh-schedule service (`remote.schedule.create`), so
  * nothing runs until the chosen time and no model turn is spent registering it.
- * The quick pick is the next off-peak start (12:00 or 18:00), the two moments
- * DeepSeek's half-price window opens.
+ * The quick pick is the next 12:00 or 18:00 on the Beijing clock, the two
+ * moments DeepSeek's half-price window opens on workdays; it is displayed in
+ * the browser's local time and scheduled as an ordinary IANA-zone instant.
  *
  * The picked time is only a staging state: the control and the bar say so, and
  * the bar's primary action ("安排发送") is the only thing that creates a task.
@@ -46,9 +47,9 @@ window.__ModuleLoader__.load({
       'picker.other': '其他时间',
       'picker.use': '使用此时间',
       'picker.resolved': '→ {when}',
-      'picker.hint': '直接发送会立即执行；最远 24 小时',
+      'picker.hint': '直接发送会立即执行；最远 24 小时。快捷时间按北京时间计算，按本地时间显示',
       'picker.quick': '谷时',
-      'picker.quickHint': '12:00 和 18:00 是谷时起点，价格是峰时的一半',
+      'picker.quickHint': '按北京时间，工作日的 12:00 和 18:00 是谷时起点，价格是峰时的一半',
       'picker.quickLabel': '安排在 {when}，谷时',
       'bar.title': '定时发送',
       'bar.remaining': '还有 {time}',
@@ -81,9 +82,9 @@ window.__ModuleLoader__.load({
       'picker.other': 'Another time',
       'picker.use': 'Use this time',
       'picker.resolved': '→ {when}',
-      'picker.hint': 'Send runs it now; up to 24h ahead',
+      'picker.hint': 'Send runs it now; up to 24h ahead. Quick times use Beijing time, shown locally',
       'picker.quick': 'Off-peak',
-      'picker.quickHint': '12:00 and 18:00 start off-peak, at half the peak price',
+      'picker.quickHint': 'In Beijing time, 12:00 and 18:00 start off-peak on workdays; half the peak price',
       'picker.quickLabel': 'Schedule for {when}, off-peak',
       'bar.title': 'Schedule send',
       'bar.remaining': 'in {time}',
@@ -334,6 +335,9 @@ window.__ModuleLoader__.load({
     /* -------------------------------------------------------------- helpers */
 
     const pad2 = value => String(value).padStart(2, '0')
+    /* Asia/Shanghai has been UTC+8 without DST since 1991; the pricing rule is
+       defined on that wall clock. */
+    const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000
     const clockText = date => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
     const isoDate = date => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
     const isoTime = date => `${clockText(date)}:${pad2(date.getSeconds())}`
@@ -344,6 +348,16 @@ window.__ModuleLoader__.load({
       target.setHours(hour, minute, 0, 0)
       if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1)
       return target
+    }
+
+    /** Resolve one Beijing wall-clock time to its next future instant. */
+    function nextBeijingOccurrence(hour, minute, now) {
+      const shifted = new Date(now.getTime() + BEIJING_OFFSET_MS)
+      const target = Date.UTC(
+        shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(),
+        hour, minute, 0, 0,
+      ) - BEIJING_OFFSET_MS
+      return new Date(target <= now.getTime() ? target + 86400000 : target)
     }
 
     /** Resolve an `<input type="time">` value to its next future occurrence. */
@@ -385,7 +399,7 @@ window.__ModuleLoader__.load({
       return t('bar.remaining', { time: span })
     }
 
-    /** The IANA zone the wall-clock entry is interpreted in. */
+    /** The IANA zone the chosen wall-clock time is interpreted in. */
     function zoneName() {
       try {
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -527,10 +541,10 @@ window.__ModuleLoader__.load({
 
     /* ---------------------------------------------------------- time picker */
 
-    /** The next off-peak start: 12:00, or 18:00 once noon has passed. */
+    /** The next 12:00 or 18:00 on the Beijing clock, the off-peak starts on workdays. */
     function nextOffPeakStart(now) {
-      const noon = nextOccurrence(12, 0, now)
-      const evening = nextOccurrence(18, 0, now)
+      const noon = nextBeijingOccurrence(12, 0, now)
+      const evening = nextBeijingOccurrence(18, 0, now)
       return noon.getTime() <= evening.getTime() ? noon : evening
     }
 

@@ -682,7 +682,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------- trigger */
 
     /**
-     * The clock control: shows the staged time, and opens the time panel.
+     * The clock control: opens the time panel. The staging bar owns the staged time.
      * @param props - standard Session props.
      */
     function ClockTrigger({ t, sessionId, useSession }) {
@@ -693,9 +693,7 @@ window.__ModuleLoader__.load({
 
       useEffect(() => { setOpen(false) }, [sessionId])
 
-      const now = new Date()
-      const when = armed === undefined ? undefined : whenText(new Date(armed), now, t)
-      const label = when === undefined ? t('trigger') : when
+      const when = armed === undefined ? undefined : whenText(new Date(armed), new Date(), t)
 
       return h('div', { className: 'dss-root' },
         h('button', {
@@ -710,7 +708,7 @@ window.__ModuleLoader__.load({
           onClick: () => { setOpen(value => !value) },
         },
         h(ClockIcon, { size: 14 }),
-        h('span', { className: 'dss-trigger-label' }, label)),
+        h('span', { className: 'dss-trigger-label' }, t('trigger'))),
         open
           ? h(TimePanel, {
             anchorRef,

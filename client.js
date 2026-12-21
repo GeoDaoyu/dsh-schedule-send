@@ -144,20 +144,54 @@ window.__ModuleLoader__.load({
 .dss-panel {
   position: fixed;
   z-index: 1100;
+  isolation: isolate;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   width: 272px;
-  padding: 12px;
-  border-radius: 16px;
-  background: var(--dsw-specific-menu);
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  border-radius: var(--dsw-radius-lg);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
   box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-primary);
   font-family: inherit;
   font-size: 13px;
+  overflow: hidden;
+}
+.dss-panel-body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+/* Same layers as the host permission menu (ui-primitives MenuSurface): the
+   material paints the translucent menu fill, and the backing is the opaque
+   page color behind it. The host shows that backing only for macOS native
+   vibrancy; touch devices show it too so content cannot show through. */
+.dss-material,
+.dss-backing {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.dss-material {
+  z-index: -1;
+  background: var(--dsw-menu-surface-fill);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+}
+.dss-backing {
+  z-index: -2;
+  display: none;
+  background: var(--dsw-alias-bg-base);
+}
+@media (hover: none), (pointer: coarse) {
+  .dss-backing { display: block; }
 }
 .dss-panel-title { font-size: 13px; font-weight: 600; line-height: 20px; }
 .dss-panel-sub { margin-top: 2px; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
@@ -265,10 +299,23 @@ window.__ModuleLoader__.load({
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: var(--dsw-specific-menu);
+  background: var(--dsw-menu-surface-fill);
   backdrop-filter: var(--dsw-menu-backdrop-filter);
   content: '';
   pointer-events: none;
+}
+.dss-bar::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  display: none;
+  background: var(--dsw-alias-bg-base);
+  content: '';
+  pointer-events: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .dss-bar::after { display: block; }
 }
 .dss-bar-icon { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); }
 .dss-bar-icon[data-state='done'] { color: var(--dsw-alias-state-success-primary); }
@@ -627,54 +674,58 @@ window.__ModuleLoader__.load({
           className: 'dss-panel',
           role: 'dialog',
           'aria-label': t('picker.title'),
+          'data-menu-material': 'translucent',
           style: position === undefined
             ? { top: -10000, left: -10000 }
-            : { top: position.top, left: position.left, maxHeight: position.maxHeight, overflowY: 'auto' },
+            : { top: position.top, left: position.left, maxHeight: position.maxHeight },
         },
-        h('div', null,
-          h('div', { className: 'dss-panel-title' }, t('picker.title')),
-          h('div', { className: 'dss-panel-sub' }, t(blank ? 'picker.subtitleNew' : 'picker.subtitle')),
-        ),
-        h('div', { className: 'dss-presets' },
-          h('button', {
-            ref: firstPresetRef,
-            type: 'button',
-            className: 'dss-preset',
-            'data-selected': quickSelected ? '' : undefined,
-            'aria-pressed': quickSelected,
-            'aria-label': t('picker.quickLabel', { when: whenText(quick, now, t) }),
-            title: t('picker.quickHint'),
-            onClick: () => { commit(quick.getTime()) },
-          },
-          h('span', { className: 'dss-preset-time' }, clockText(quick)),
-          h('span', { className: 'dss-preset-day' }, dayWord(quick, now, t)),
-          h('span', { className: 'dss-preset-tag' }, t('picker.quick')))),
-        h('div', { className: 'dss-sep' }, t('picker.other')),
-        h('div', { className: 'dss-custom' },
-          h('input', {
-            className: 'dss-time',
-            type: 'time',
-            step: 60,
-            value: custom,
-            'aria-label': t('picker.other'),
-            onChange: event => { setCustom(event.target.value) },
-            onKeyDown: event => {
-              if (event.key !== 'Enter' || customAt === undefined) return
-              event.preventDefault()
-              commit(customAt.getTime())
+        h('div', { className: 'dss-material', 'aria-hidden': 'true' }),
+        h('div', { className: 'dss-backing', 'aria-hidden': 'true' }),
+        h('div', { className: 'dss-panel-body' },
+          h('div', null,
+            h('div', { className: 'dss-panel-title' }, t('picker.title')),
+            h('div', { className: 'dss-panel-sub' }, t(blank ? 'picker.subtitleNew' : 'picker.subtitle')),
+          ),
+          h('div', { className: 'dss-presets' },
+            h('button', {
+              ref: firstPresetRef,
+              type: 'button',
+              className: 'dss-preset',
+              'data-selected': quickSelected ? '' : undefined,
+              'aria-pressed': quickSelected,
+              'aria-label': t('picker.quickLabel', { when: whenText(quick, now, t) }),
+              title: t('picker.quickHint'),
+              onClick: () => { commit(quick.getTime()) },
             },
-          }),
-          h('button', {
-            type: 'button',
-            className: 'dss-use',
-            disabled: customAt === undefined,
-            onClick: () => { if (customAt !== undefined) commit(customAt.getTime()) },
-          }, t('picker.use'))),
-        customAt === undefined
-          ? null
-          : h('div', { className: 'dss-resolved' },
-            t('picker.resolved', { when: whenText(customAt, now, t) })),
-        h('div', { className: 'dss-hint' }, t('picker.hint'))),
+            h('span', { className: 'dss-preset-time' }, clockText(quick)),
+            h('span', { className: 'dss-preset-day' }, dayWord(quick, now, t)),
+            h('span', { className: 'dss-preset-tag' }, t('picker.quick')))),
+          h('div', { className: 'dss-sep' }, t('picker.other')),
+          h('div', { className: 'dss-custom' },
+            h('input', {
+              className: 'dss-time',
+              type: 'time',
+              step: 60,
+              value: custom,
+              'aria-label': t('picker.other'),
+              onChange: event => { setCustom(event.target.value) },
+              onKeyDown: event => {
+                if (event.key !== 'Enter' || customAt === undefined) return
+                event.preventDefault()
+                commit(customAt.getTime())
+              },
+            }),
+            h('button', {
+              type: 'button',
+              className: 'dss-use',
+              disabled: customAt === undefined,
+              onClick: () => { if (customAt !== undefined) commit(customAt.getTime()) },
+            }, t('picker.use'))),
+          customAt === undefined
+            ? null
+            : h('div', { className: 'dss-resolved' },
+              t('picker.resolved', { when: whenText(customAt, now, t) })),
+          h('div', { className: 'dss-hint' }, t('picker.hint')))),
         document.body,
       )
     }

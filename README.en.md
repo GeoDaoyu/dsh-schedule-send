@@ -18,8 +18,8 @@ token-heavy part still runs at peak and the saving is cut in half. The
 reminder is also appended to the current conversation, so whatever was
 gathered at registration time is still in context when the time comes.
 
-This plugin keeps the model out of the timing decision. Press **Schedule send**
-and the browser calls `create` on the official
+This plugin keeps the model out of the timing decision. Open **Schedule send**,
+pick a time, and the browser calls `create` on the official
 [@deepseek-ai/dsh-schedule](https://www.npmjs.com/package/@deepseek-ai/dsh-schedule)
 service, registering the draft as a one-shot task:
 
@@ -53,10 +53,7 @@ half only waits for the `schedule` service and keeps no state of its own.
 
 ![Pick a time](docs/picker.png)
 
-![Staged time](docs/staged.png)
-
-> The screenshots predate the unified placement: the trigger is shown at the
-> top right of the new-session home. It now sits in the composer tool row.
+![Scheduled](docs/scheduled.png)
 
 1. Write the task in the composer. The scheduled task sends **that text** to the
    model at the chosen time, so write it the way you would write a first
@@ -72,11 +69,13 @@ half only waits for the `schedule` service and keeps no state of its own.
    - After 18:00 Beijing time: tomorrow at 12:00.
 
    Pick **Another time** for anything else (up to 24 hours ahead, entered in
-   your local time). If you are already inside an off-peak window, just press
-   Enter — no scheduled task needed.
-4. A staging bar appears above the composer. Only its **Schedule** button
-   creates the task. The draft then clears and the bar reports the scheduled
-   time.
+   your local time). If you are already inside an off-peak window, just send the
+   message now — no scheduled task needed.
+4. Choosing a time creates the task immediately, with no second confirmation:
+   click the quick time, or enter another time and press **Schedule**. The draft
+   clears at once and a bar above the composer reports the scheduled time. If
+   you picked the wrong time, cancel the task in **Automation tasks**; the
+   bar's **Dismiss** only hides the report.
 5. At that time the message is delivered and the model starts working. Where it
    lands depends on the composer you scheduled from: an existing conversation
    receives it with its history, while the new-session home starts a fresh
@@ -91,8 +90,9 @@ half only waits for the `schedule` service and keeps no state of its own.
    - Run now only adds this one extra execution. It does not move or cancel the
      scheduled occurrence, which still fires at its time; pause or delete the
      task if you no longer want that one.
-   - A draft that was never scheduled is not in the task list; pressing the
-     composer's own Send runs it immediately in that case.
+   - A draft that is not in the task list (including one that could not be
+     scheduled because the draft was empty or creation failed) is not a task;
+     press the composer's own Send to run it now.
 
 ## Behaviour and limits
 
@@ -107,21 +107,22 @@ half only waits for the `schedule` service and keeps no state of its own.
   the message in place, while a task scheduled from the new-session home creates
   its own conversation at delivery (same preset). Several messages scheduled at
   the same moment in one workspace therefore stay in separate conversations.
-- Text only: attachments are not scheduled (the bar flags "No attachments"),
-  and `/` commands or `@` references travel as plain text instead of running or
-  resolving.
+- Text only: attachments are not scheduled (the picker flags "Attachments will
+  not be included"), and `/` commands or `@` references travel as plain text
+  instead of running or resolving.
 - The task title is the first line of the draft, truncated to 60 characters.
 - In a narrow composer tool row (phone or narrow window, 460px or less), the
   trigger collapses to the clock icon only, like the mode controls beside it;
-  its accessible name stays complete. The staging bar also wraps on narrow
+  its accessible name stays complete. The success report also wraps on narrow
   screens instead of widening the composer into horizontal scrolling.
 - The actual task time uses the browser's IANA time zone (for example
   `Asia/Shanghai`); the quick 12:00 / 18:00 slots always mean Beijing time.
   Changing machine or time zone changes the local display and how a custom time
   is read.
-- A picked time is only a staging state: it is kept in this tab's
-  sessionStorage, survives a refresh, and is not a task. Pressing the composer's
-  own Send runs the draft now and clears it. Created tasks are durable.
+- Picking a time creates the task: there is no pending state and no stored draft
+  copy. The success report stays on the current page for about 10 seconds and
+  disappears on refresh. A failed creation keeps the draft and leaves the picker
+  open with the error so you can retry. Created tasks are durable.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
 - Requires DSH 0.3.0-rc.2 or later within 0.3.x with

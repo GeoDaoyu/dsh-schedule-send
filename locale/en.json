@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Schedule send",
-    "description": "Defers work to DeepSeek's off-peak hours. Quick times use Beijing time to pick the next 12:00 or 18:00 (the off-peak start on workdays; weekends and public holidays are off-peak all day) and show that instant in local time; you can also choose another time. The draft becomes a one-shot @deepseek-ai/dsh-schedule task delivered to this conversation, and no model turn runs while you register it. The actual task time uses the browser's IANA zone; attachments are not included, and the task can be reviewed or cancelled in Automation tasks.",
+    "description": "Defers work to DeepSeek's off-peak hours. Quick times use Beijing time to pick the next 12:00 or 18:00 (the off-peak start on workdays; weekends and public holidays are off-peak all day) and show that instant in local time; you can also choose another time. Picking a time immediately registers the draft as a one-shot @deepseek-ai/dsh-schedule task (no second confirmation) delivered to this conversation, and no model turn runs while you register it. The actual task time uses the browser's IANA zone; attachments are not included, and the task can be reviewed or cancelled in Automation tasks.",
     "detail": "README.en.md"
   }
 }

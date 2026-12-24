@@ -158,8 +158,9 @@ window.__ModuleLoader__.load({
   width: 272px;
   border-radius: var(--dsw-radius-lg);
   /* A menu's l1 hairline is 4% black and disappears over the white hero on a
-     phone; this picker is a dialog, so use the default l4 stroke the host and
-     the sibling confirm popovers draw. */
+     phone. Draw a real dialog border with the host's default l4 stroke that
+     the sibling confirm popovers show. */
+  border: 1px solid var(--dsw-alias-border-l4);
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-primary);

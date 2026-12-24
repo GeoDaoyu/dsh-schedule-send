@@ -157,10 +157,9 @@ window.__ModuleLoader__.load({
   flex-direction: column;
   width: 272px;
   border-radius: var(--dsw-radius-lg);
-  /* A menu's l1 hairline is 4% black and disappears over the white hero on a
-     phone. Draw a real dialog border with the host's default l4 stroke that
-     the sibling confirm popovers show. */
-  border: 1px solid var(--dsw-alias-border-l4);
+  /* The sibling cards draw their edge with the host's 0.5px elevation stroke
+     and no real border. Keep that width; use the default l4 the DingTalk
+     confirm card shows, which stays readable over the white hero on a phone. */
   --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-primary);

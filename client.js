@@ -289,8 +289,9 @@ window.__ModuleLoader__.load({
   isolation: isolate;
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   width: 100%;
   max-width: calc(var(--dsh-composer-card-max-width) - 4 * var(--dsh-composer-dock-inset));
   min-height: 36px;
@@ -326,10 +327,10 @@ window.__ModuleLoader__.load({
 }
 .dss-bar-icon { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); }
 .dss-bar-icon[data-state='done'] { color: var(--dsw-alias-state-success-primary); }
-.dss-bar-label { flex: none; font-size: 13px; font-weight: 500; line-height: 24px; color: var(--dsw-alias-label-primary); }
-.dss-bar-when { flex: none; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary-dimmed); font-variant-numeric: tabular-nums; }
-.dss-bar-note { flex: 1; min-width: 40px; overflow: hidden; font-size: 12px; line-height: 20px; color: var(--dsw-alias-label-tertiary); text-overflow: ellipsis; white-space: nowrap; }
-.dss-bar-error { flex: 1; min-width: 40px; overflow: hidden; font-size: 12px; line-height: 20px; color: var(--dsw-alias-state-error-primary); text-overflow: ellipsis; white-space: nowrap; }
+.dss-bar-label { flex: none; max-width: 100%; font-size: 13px; font-weight: 500; line-height: 24px; color: var(--dsw-alias-label-primary); }
+.dss-bar-when { flex: none; max-width: 100%; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary-dimmed); font-variant-numeric: tabular-nums; }
+.dss-bar-note { flex: 1; min-width: 72px; overflow: hidden; font-size: 12px; line-height: 20px; color: var(--dsw-alias-label-tertiary); text-overflow: ellipsis; white-space: nowrap; }
+.dss-bar-error { flex: 1; min-width: 72px; overflow: hidden; font-size: 12px; line-height: 20px; color: var(--dsw-alias-state-error-primary); text-overflow: ellipsis; white-space: nowrap; }
 .dss-bar-flag {
   flex: 0 1 auto;
   min-width: 0;
@@ -345,7 +346,7 @@ window.__ModuleLoader__.load({
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dss-bar-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.dss-bar-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; margin-left: auto; }
 
 .dss-ghost {
   height: 28px;

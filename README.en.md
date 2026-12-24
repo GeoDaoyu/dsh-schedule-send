@@ -113,7 +113,8 @@ half only waits for the `schedule` service and keeps no state of its own.
 - The task title is the first line of the draft, truncated to 60 characters.
 - In a narrow composer tool row (phone or narrow window, 460px or less), the
   trigger collapses to the clock icon only, like the mode controls beside it;
-  its accessible name stays complete.
+  its accessible name stays complete. The staging bar also wraps on narrow
+  screens instead of widening the composer into horizontal scrolling.
 - The actual task time uses the browser's IANA time zone (for example
   `Asia/Shanghai`); the quick 12:00 / 18:00 slots always mean Beijing time.
   Changing machine or time zone changes the local display and how a custom time

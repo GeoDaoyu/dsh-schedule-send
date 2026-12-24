@@ -138,6 +138,13 @@ window.__ModuleLoader__.load({
   color: var(--dsw-alias-state-business-primary);
 }
 @media (hover: hover) { .dss-trigger[data-armed]:hover { background: var(--dsw-alias-state-business-tertiary); } }
+/* The composer row is a size container: the host's mode chips and the other
+   composer plugins drop their labels at 460px, so this label collapses at the
+   same point instead of pushing the row wider on a phone. */
+@container (max-width: 460px) {
+  .dss-trigger { justify-content: center; min-width: 28px; padding: 0 6px; }
+  .dss-trigger-label { display: none; }
+}
 .dss-trigger-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dss-glyph { flex: none; }
 

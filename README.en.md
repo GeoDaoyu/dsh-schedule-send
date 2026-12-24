@@ -111,6 +111,9 @@ half only waits for the `schedule` service and keeps no state of its own.
   and `/` commands or `@` references travel as plain text instead of running or
   resolving.
 - The task title is the first line of the draft, truncated to 60 characters.
+- In a narrow composer tool row (phone or narrow window, 460px or less), the
+  trigger collapses to the clock icon only, like the mode controls beside it;
+  its accessible name stays complete.
 - The actual task time uses the browser's IANA time zone (for example
   `Asia/Shanghai`); the quick 12:00 / 18:00 slots always mean Beijing time.
   Changing machine or time zone changes the local display and how a custom time

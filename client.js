@@ -302,7 +302,9 @@ window.__ModuleLoader__.load({
   padding: 4px 5px 4px 12px;
   border: 0;
   border-radius: var(--dsw-radius-md);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  /* Keep the staging bar on the same card stroke as the picker and the
+     DingTalk/git composer popovers. */
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   box-shadow: var(--dsw-elevation-panel);
 }
 .dss-bar::before {

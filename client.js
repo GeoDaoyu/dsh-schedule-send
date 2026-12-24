@@ -157,7 +157,10 @@ window.__ModuleLoader__.load({
   flex-direction: column;
   width: 272px;
   border-radius: var(--dsw-radius-lg);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  /* A menu's l1 hairline is 4% black and disappears over the white hero on a
+     phone; this picker is a dialog, so use the default l4 stroke the host and
+     the sibling confirm popovers draw. */
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
   box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-primary);
   font-family: inherit;

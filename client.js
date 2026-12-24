@@ -157,10 +157,12 @@ window.__ModuleLoader__.load({
   flex-direction: column;
   width: 272px;
   border-radius: var(--dsw-radius-lg);
-  /* The sibling cards draw their edge with the host's 0.5px elevation stroke
-     and no real border. Keep that width; use the default l4 the DingTalk
-     confirm card shows, which stays readable over the white hero on a phone. */
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  /* The sibling cards draw their edge with the host's 0.5px elevation stroke,
+     but that stroke does not survive this panel's backdrop-filter surface on
+     iOS. Draw the same 0.5px l4 edge as a real border and keep only the soft
+     shadow layers in the elevation. */
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  --dsw-elevation-stroke-color: transparent;
   box-shadow: var(--dsw-elevation-prominent);
   color: var(--dsw-alias-label-primary);
   font-family: inherit;
@@ -687,7 +689,8 @@ window.__ModuleLoader__.load({
           className: 'dss-panel',
           role: 'dialog',
           'aria-label': t('picker.title'),
-          'data-menu-material': 'translucent',
+          // No data-menu-material: the host's dark-theme menu stroke would add
+          // a second edge above the border drawn by .dss-panel.
           style: position === undefined
             ? { top: -10000, left: -10000 }
             : { top: position.top, left: position.left, maxHeight: position.maxHeight },

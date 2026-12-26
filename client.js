@@ -1,14 +1,16 @@
 /**
  * dsh-schedule-send — browser half.
  *
- * A clock control beside the mode selector appears once the composer has text
- * and picks a wall-clock time; choosing a time immediately turns the current
- * draft into a one-shot task on the official @deepseek-ai/dsh-schedule service
- * (`remote.schedule.create`), so nothing runs until the chosen time and no
- * model turn is spent registering it. The quick pick is the next 12:00 or 18:00
- * on the Beijing clock, the two moments DeepSeek's half-price window opens on
- * workdays; it is displayed in the browser's local time and scheduled as an
- * ordinary IANA-zone instant.
+ * A clock control beside the mode selector picks a wall-clock time; choosing a
+ * time immediately turns the current draft into a one-shot task on the official
+ * @deepseek-ai/dsh-schedule service (`remote.schedule.create`), so nothing runs
+ * until the chosen time and no model turn is spent registering it. The quick
+ * pick is the next 12:00 or 18:00 on the Beijing clock, the two moments
+ * DeepSeek's half-price window opens on workdays; it is displayed in the
+ * browser's local time and scheduled as an ordinary IANA-zone instant.
+ *
+ * The control stays in the composer row even with an empty draft; clicking it
+ * then does nothing. This keeps the tool row still while typing.
  *
  * There is no confirmation step: the time button creates the task and clears
  * the draft in one click. A report bar above the composer then confirms the
@@ -696,9 +698,8 @@ window.__ModuleLoader__.load({
       const empty = draft.trim() === ''
 
       useEffect(() => {
-        // The trigger and picker only exist for a draft they can schedule.
-        // If the draft empties, close the picker so it does not reappear with
-        // the next text.
+        // A picker with no draft has nothing to schedule. Close it so a later
+        // edit cannot leave a stale time selection sitting open.
         if (open && empty) setOpen(false)
       }, [empty, open])
 
@@ -745,8 +746,7 @@ window.__ModuleLoader__.load({
           inputActions.setDraft('')
           setOpen(false)
           writeReport(sessionId, { at, attachments: attachments > 0, createdAt: Date.now() })
-          // The trigger leaves with the empty draft; do not restore focus to a
-          // node that is about to unmount. The report bar announces the result.
+          if (anchorRef.current !== null) anchorRef.current.focus()
         } catch (error) {
           setFailure({ text: t('picker.failed'), detail: failureText(error) })
         } finally {
@@ -754,8 +754,6 @@ window.__ModuleLoader__.load({
           setBusy(false)
         }
       }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t])
-
-      if (empty) return null
 
       return h('div', { className: 'dss-root' },
         h('button', {
@@ -772,6 +770,7 @@ window.__ModuleLoader__.load({
               setOpen(false)
               return
             }
+            if (empty) return
             setFailure(undefined)
             setOpen(true)
           },

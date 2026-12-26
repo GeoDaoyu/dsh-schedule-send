@@ -58,10 +58,10 @@ half only waits for the `schedule` service and keeps no state of its own.
 1. Write the task in the composer. The scheduled task sends **that text** to the
    model at the chosen time, so write it the way you would write a first
    message: goal, scope, output, constraints.
-2. With text in the composer, click **Schedule send** in the composer tool row,
-   after the access-mode control. It sits in the same place on the new-session
-   home and inside a conversation. With no text (including attachments only),
-   the control is not shown and appears as soon as you type.
+2. Click **Schedule send** in the composer tool row, after the access-mode
+   control. It stays there on the new-session home and inside a conversation.
+   With no text (including attachments only), clicking it does nothing and no
+   time panel opens; write the task first, then click.
 3. The panel has a single quick time: the **next 12:00 or 18:00 in Beijing
    time** (the off-peak start on workdays). The panel shows it in your local
    time.
@@ -74,10 +74,9 @@ half only waits for the `schedule` service and keeps no state of its own.
    message now — no scheduled task needed.
 4. Choosing a time creates the task immediately, with no second confirmation:
    click the quick time, or enter another time and press **Schedule**. The draft
-   clears at once and a bar above the composer reports the scheduled time;
-   **Schedule send** leaves with the empty draft and comes back when you type
-   again. If you picked the wrong time, cancel the task in **Automation tasks**;
-   the bar's **Dismiss** only hides the report.
+   clears at once and a bar above the composer reports the scheduled time. If
+   you picked the wrong time, cancel the task in **Automation tasks**; the
+   bar's **Dismiss** only hides the report.
 5. At that time the message is delivered and the model starts working. Where it
    lands depends on the composer you scheduled from: an existing conversation
    receives it with its history, while the new-session home starts a fresh
@@ -125,10 +124,10 @@ half only waits for the `schedule` service and keeps no state of its own.
   copy. The success report stays on the current page for about 10 seconds and
   disappears on refresh. A failed creation keeps the draft and leaves the picker
   open with the error so you can retry. Created tasks are durable.
-- **Schedule send** appears only while the draft has text. It is hidden for an
-  empty or whitespace-only draft, and when the draft contains attachments but no
-  text. If the draft empties while the panel is open, the panel and the control
-  both go away.
+- **Schedule send** is always shown. With an empty or whitespace-only draft, or
+  a draft with attachments but no text, clicking it does nothing: no time panel
+  opens and no task is created. If the draft empties while the panel is open,
+  the panel closes.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
 - Requires DSH 0.3.0-rc.2 or later within 0.3.x with

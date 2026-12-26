@@ -1,13 +1,14 @@
 /**
  * dsh-schedule-send — browser half.
  *
- * A clock control beside the mode selector picks a wall-clock time; choosing a
- * time immediately turns the current draft into a one-shot task on the official
- * @deepseek-ai/dsh-schedule service (`remote.schedule.create`), so nothing runs
- * until the chosen time and no model turn is spent registering it. The quick
- * pick is the next 12:00 or 18:00 on the Beijing clock, the two moments
- * DeepSeek's half-price window opens on workdays; it is displayed in the
- * browser's local time and scheduled as an ordinary IANA-zone instant.
+ * A clock control beside the mode selector appears once the composer has text
+ * and picks a wall-clock time; choosing a time immediately turns the current
+ * draft into a one-shot task on the official @deepseek-ai/dsh-schedule service
+ * (`remote.schedule.create`), so nothing runs until the chosen time and no
+ * model turn is spent registering it. The quick pick is the next 12:00 or 18:00
+ * on the Beijing clock, the two moments DeepSeek's half-price window opens on
+ * workdays; it is displayed in the browser's local time and scheduled as an
+ * ordinary IANA-zone instant.
  *
  * There is no confirmation step: the time button creates the task and clears
  * the draft in one click. A report bar above the composer then confirms the
@@ -46,7 +47,6 @@ window.__ModuleLoader__.load({
       'picker.use': '安排发送',
       'picker.resolved': '→ {when}',
       'picker.hint': '选好即创建任务并清空草稿；最远 24 小时',
-      'trigger.needDraft': '先写下要发送的内容，再选时间',
       'picker.attachments': '附件不会随任务发送',
       'picker.busy': '正在安排…',
       'picker.failed': '创建失败，请重试',
@@ -72,7 +72,6 @@ window.__ModuleLoader__.load({
       'picker.use': 'Schedule',
       'picker.resolved': '→ {when}',
       'picker.hint': 'Choosing a time creates the task and clears the draft; up to 24h ahead',
-      'trigger.needDraft': 'Write the message first, then pick a time',
       'picker.attachments': 'Attachments will not be included',
       'picker.busy': 'Scheduling…',
       'picker.failed': 'Could not schedule, please retry',
@@ -697,8 +696,9 @@ window.__ModuleLoader__.load({
       const empty = draft.trim() === ''
 
       useEffect(() => {
-        // The picker only exists for a draft it can schedule. If the draft
-        // empties while it is open, close it instead of leaving dead controls.
+        // The trigger and picker only exist for a draft they can schedule.
+        // If the draft empties, close the picker so it does not reappear with
+        // the next text.
         if (open && empty) setOpen(false)
       }, [empty, open])
 
@@ -707,16 +707,6 @@ window.__ModuleLoader__.load({
         setOpen(false)
         return true
       }, [])
-
-      const promptForDraft = useCallback(() => {
-        const scope = ctx.sessions.scope(sessionId)
-        if (scope === undefined) return
-        const input = ctx.conversation.input.for(scope)
-        // The host keeps info notices inline until something replaces them, but
-        // shows error notices as a transient toast. This prompt is one-shot.
-        input.notify('error', t('trigger.needDraft'))
-        input.focus()
-      }, [ctx, sessionId, t])
 
       const schedule = useCallback(async at => {
         const text = draft.trim()
@@ -755,7 +745,8 @@ window.__ModuleLoader__.load({
           inputActions.setDraft('')
           setOpen(false)
           writeReport(sessionId, { at, attachments: attachments > 0, createdAt: Date.now() })
-          if (anchorRef.current !== null) anchorRef.current.focus()
+          // The trigger leaves with the empty draft; do not restore focus to a
+          // node that is about to unmount. The report bar announces the result.
         } catch (error) {
           setFailure({ text: t('picker.failed'), detail: failureText(error) })
         } finally {
@@ -763,6 +754,8 @@ window.__ModuleLoader__.load({
           setBusy(false)
         }
       }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t])
+
+      if (empty) return null
 
       return h('div', { className: 'dss-root' },
         h('button', {
@@ -780,10 +773,6 @@ window.__ModuleLoader__.load({
               return
             }
             setFailure(undefined)
-            if (empty) {
-              promptForDraft()
-              return
-            }
             setOpen(true)
           },
         },
@@ -856,7 +845,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.schedule', 'sessions', 'conversation'],
+      inject: ['slots', 'locale', 'remote', 'remote.schedule'],
       apply(ctx) {
         ctx.effect(() => mountStyles(), `${NAME}: styles`)
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), `${NAME}: dictionaries`)

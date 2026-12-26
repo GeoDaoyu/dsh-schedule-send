@@ -46,7 +46,7 @@ window.__ModuleLoader__.load({
       'picker.use': '安排发送',
       'picker.resolved': '→ {when}',
       'picker.hint': '选好即创建任务并清空草稿；最远 24 小时',
-      'picker.needDraft': '先输入要发送的内容',
+      'trigger.needDraft': '先写下要发送的内容，再选时间',
       'picker.attachments': '附件不会随任务发送',
       'picker.busy': '正在安排…',
       'picker.failed': '创建失败，请重试',
@@ -72,7 +72,7 @@ window.__ModuleLoader__.load({
       'picker.use': 'Schedule',
       'picker.resolved': '→ {when}',
       'picker.hint': 'Choosing a time creates the task and clears the draft; up to 24h ahead',
-      'picker.needDraft': 'Type the message first',
+      'trigger.needDraft': 'Write the message first, then pick a time',
       'picker.attachments': 'Attachments will not be included',
       'picker.busy': 'Scheduling…',
       'picker.failed': 'Could not schedule, please retry',
@@ -507,12 +507,10 @@ window.__ModuleLoader__.load({
      * @param props - the trigger element, copy, draft state, scheduling state, and callbacks.
      */
     function TimePanel({
-      anchorRef, t, blank, empty, attachments, busy, failure, onSchedule, onClose,
+      anchorRef, t, blank, attachments, busy, failure, onSchedule, onClose,
     }) {
       const panelRef = useRef(null)
       const firstPresetRef = useRef(null)
-      const timeInputRef = useRef(null)
-      const openedEmpty = useRef(empty)
       const [position, setPosition] = useState(undefined)
       const [custom, setCustom] = useState(() => clockText(nextOffPeakStart(new Date())))
 
@@ -558,11 +556,7 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         // Keyboard users land inside the panel; Escape hands focus back.
-        if (openedEmpty.current) {
-          if (timeInputRef.current !== null) timeInputRef.current.focus()
-        } else if (firstPresetRef.current !== null) {
-          firstPresetRef.current.focus()
-        }
+        if (firstPresetRef.current !== null) firstPresetRef.current.focus()
         const onPointerDown = event => {
           const target = event.target
           if (panelRef.current !== null && panelRef.current.contains(target)) return
@@ -591,7 +585,7 @@ window.__ModuleLoader__.load({
       const now = new Date()
       const customAt = fromTimeInput(custom, now)
       const quick = nextOffPeakStart(now)
-      const locked = busy || empty
+      const locked = busy
 
       return createPortal(
         h('div', {
@@ -629,7 +623,6 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dss-sep' }, t('picker.other')),
           h('div', { className: 'dss-custom' },
             h('input', {
-              ref: timeInputRef,
               className: 'dss-time',
               type: 'time',
               step: 60,
@@ -666,7 +659,7 @@ window.__ModuleLoader__.load({
           h('div', {
             className: 'dss-hint',
             role: busy ? 'status' : undefined,
-          }, busy ? t('picker.busy') : empty ? t('picker.needDraft') : t('picker.hint')))),
+          }, busy ? t('picker.busy') : t('picker.hint')))),
         document.body,
       )
     }
@@ -703,11 +696,27 @@ window.__ModuleLoader__.load({
 
       const empty = draft.trim() === ''
 
+      useEffect(() => {
+        // The picker only exists for a draft it can schedule. If the draft
+        // empties while it is open, close it instead of leaving dead controls.
+        if (open && empty) setOpen(false)
+      }, [empty, open])
+
       const close = useCallback(() => {
         if (submitLock.current) return false
         setOpen(false)
         return true
       }, [])
+
+      const promptForDraft = useCallback(() => {
+        const scope = ctx.sessions.scope(sessionId)
+        if (scope === undefined) return
+        const input = ctx.conversation.input.for(scope)
+        // The host keeps info notices inline until something replaces them, but
+        // shows error notices as a transient toast. This prompt is one-shot.
+        input.notify('error', t('trigger.needDraft'))
+        input.focus()
+      }, [ctx, sessionId, t])
 
       const schedule = useCallback(async at => {
         const text = draft.trim()
@@ -771,6 +780,10 @@ window.__ModuleLoader__.load({
               return
             }
             setFailure(undefined)
+            if (empty) {
+              promptForDraft()
+              return
+            }
             setOpen(true)
           },
         },
@@ -781,7 +794,6 @@ window.__ModuleLoader__.load({
             anchorRef,
             t,
             blank,
-            empty,
             attachments,
             busy,
             failure,
@@ -844,7 +856,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.schedule'],
+      inject: ['slots', 'locale', 'remote', 'remote.schedule', 'sessions', 'conversation'],
       apply(ctx) {
         ctx.effect(() => mountStyles(), `${NAME}: styles`)
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), `${NAME}: dictionaries`)

@@ -1,0 +1,73 @@
+.dss-dock {
+  box-sizing: border-box;
+  width: calc(100% - var(--dsh-composer-side-clearance) - var(--dsh-composer-side-clearance) - var(--dsh-composer-dock-inset) - var(--dsh-composer-dock-inset) - var(--dsh-composer-dock-inset) - var(--dsh-composer-dock-inset));
+  margin: 0 auto;
+}
+.dss-bar {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  max-width: calc(var(--dsh-composer-card-max-width) - 4 * var(--dsh-composer-dock-inset));
+  min-height: 36px;
+  margin: 0 auto;
+  padding: 4px 5px 4px 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  /* Keep the report bar on the same card stroke as the picker and the
+     DingTalk/git composer popovers. */
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l4);
+  box-shadow: var(--dsw-elevation-panel);
+}
+.dss-bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dsw-menu-surface-fill);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  content: '';
+  pointer-events: none;
+}
+.dss-bar::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  display: none;
+  background: var(--dsw-alias-bg-base);
+  content: '';
+  pointer-events: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .dss-bar::after { display: block; }
+}
+.dss-bar-icon { display: inline-flex; flex: none; color: var(--dsw-alias-label-tertiary); }
+.dss-bar-icon[data-state='done'] { color: var(--dsw-alias-state-success-primary); }
+.dss-bar-label { flex: none; max-width: 100%; font-size: 13px; font-weight: 500; line-height: 24px; color: var(--dsw-alias-label-primary); }
+.dss-bar-note { flex: 1; min-width: 72px; overflow: hidden; font-size: 12px; line-height: 20px; color: var(--dsw-alias-label-tertiary); text-overflow: ellipsis; white-space: nowrap; }
+.dss-bar-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; margin-left: auto; }
+
+.dss-ghost {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+@media (hover: hover) { .dss-ghost:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }
+.dss-ghost:disabled { opacity: 0.5; cursor: default; }
+.dss-ghost:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}

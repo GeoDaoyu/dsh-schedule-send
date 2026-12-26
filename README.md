@@ -41,7 +41,7 @@ dsh plugin --profile web add dsh-schedule-send
 1. 在输入框里写好要做的事。定时任务会把**这段原文**在到点时发给模型，所以按「第一次收到这条请求」的口吻写全：目标、范围、产出、约束。
 2. 点「定时发送」：
    它始终在输入框工具行里，访问模式控件之后；新建会话和已有会话位置相同。
-   草稿里没有文字时（包括只有附件时）点它没有反应，不会打开时间面板；先写好要做的事再点。
+   草稿里没有文字时（包括只有附件时）入口变淡并提示先输入内容；点它不会打开时间面板。先写好要做的事再点。
 3. 面板里只有一个快捷时间，就是按**北京时间**算的下一个 12:00 或 18:00（工作日是谷时起点）：
    - 北京时间 12:00 前是今天 12:00；
    - 北京时间 12:00 后是今天 18:00；
@@ -69,7 +69,7 @@ dsh plugin --profile web add dsh-schedule-send
 - 输入框工具行很窄时（手机或窄窗口，宽度不超过 460px），「定时发送」和旁边的模式控件一样只留时钟图标，文字收起；按钮的无障碍名称仍是完整的。创建成功后的提示条在窄屏下会自动换行，不会把输入区撑出横向滚动条。
 - 实际任务时间按浏览器所在时区（IANA 名称，例如 `Asia/Shanghai`）解释；快捷时间的 12:00 / 18:00 始终指北京时间。换机器或换时区会改变本地显示和自定义时间的解释。
 - 选时间即创建任务，没有待确认状态，也不保存草稿副本；创建成功后的提示条只在当前页面显示约 10 秒，刷新即消失。创建失败时草稿不会清空，面板会留在原地显示错误，可以重试。已经创建的任务是持久的。
-- 「定时发送」始终显示；草稿为空、只有空白字符或只有附件时，点它没有反应，不会打开面板或创建任务。面板打开期间草稿变空时，面板会自动收起。
+- 「定时发送」始终显示；草稿为空、只有空白字符或只有附件时，入口变淡并提示先输入内容，点它不会打开面板或创建任务。面板打开期间草稿变空时，面板会自动收起。
 - Host 必须开着才会投递；停机期间到期的那次，会在下次启动时补投一次。
 - 需要 DSH 0.3.0-rc.2 及以上（仅 0.3.x），且配置里要有 `@deepseek-ai/dsh-schedule`（`dsh-base` / `dsh-web-app` 自带）；没有这个服务时插件不会显示。
 
@@ -85,14 +85,34 @@ dsh plugin --profile web remove dsh-schedule-send
 
 ## 开发
 
-纯 JavaScript，没有构建步骤：
+DSH 的浏览器模块加载器只加载一个 `./client` 文件，所以源码拆在 `src/client`，由 esbuild 打包成 `client.js`。不要直接改 `client.js`。
 
-- `index.js`：Host 半边，`inject = ['schedule']`，没有逻辑。
-- `client.js`：全部界面。通过 `ctx.slots` 注册到 `conversation.input.left` 和 `conversation.input.dock`，用 `ctx.remote.schedule.create()` 建任务。
-- `locale/*.json`：插件列表里的标题与说明。
-- `cordis.patch.yml`：bundle 的 patch 层，插入 plugin 行。
+```
+index.js                  Host 半边，inject = ['schedule']，没有逻辑
+src/client/index.jsx      浏览器入口：注册 conversation.input.left 与 input.dock
+src/client/components/    ClockTrigger、TimePanel、ReportBar 与图标
+src/client/time.js        北京时间、快捷时间、任务标题等纯函数
+src/client/report.js      按会话保存的内存结果条
+src/client/styles/        触发按钮、时间面板与结果条的 CSS
+src/client/messages.js    zh / en 文案
+src/client/constants.js   面板尺寸与结果条存活时间
+src/client/lib/           定位与错误文案工具
+client.js                 由 scripts/build.mjs 生成的浏览器 bundle，不要手改
+scripts/build.mjs         esbuild 打包脚本
+test/                     node:test 测试
+locale/*.json             插件列表里的标题与说明
+cordis.patch.yml          bundle 的 patch 层，插入 plugin 行
+```
 
-本地目录安装是软链接，改完 `client.js` 刷新页面即可看到效果（改 `package.json` 或新增文件需要在插件页重新安装）。
+```bash
+npm install
+npm run build     # 生成 client.js
+npm run watch     # 监听 src/client，改动后重新生成
+npm test
+npm run check     # node --check index.js 与 client.js
+```
+
+本地目录安装是软链接，改完源码重新 `npm run build`，刷新页面即可看到效果（改 `package.json` 或新增文件需要在插件页重新安装）。
 
 ## License
 

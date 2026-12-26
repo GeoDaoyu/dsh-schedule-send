@@ -29,6 +29,15 @@
     "node": "^24.22.3 || >=26.13.1",
     "dsh": "^0.3.0-rc.2"
   },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "check": "node --check index.js && node --check client.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
   "main": "index.js",
   "exports": {
     ".": "./index.js",
@@ -43,6 +52,8 @@
     "icon.svg",
     "locale/*.json",
     "docs",
+    "src",
+    "scripts",
     "README.md",
     "README.en.md",
     "LICENSE"

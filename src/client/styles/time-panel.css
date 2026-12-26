@@ -1,0 +1,143 @@
+.dss-panel {
+  position: fixed;
+  z-index: 1100;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 272px;
+  max-width: calc(100vw - 24px);
+  border-radius: var(--dsw-radius-lg);
+  /* The sibling cards draw their edge with the host's 0.5px elevation stroke,
+     but that stroke does not survive this panel's backdrop-filter surface on
+     iOS. Draw the same 0.5px l4 edge as a real border and keep only the soft
+     shadow layers in the elevation. */
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  --dsw-elevation-stroke-color: transparent;
+  box-shadow: var(--dsw-elevation-prominent);
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  font-size: 13px;
+  overflow: hidden;
+}
+.dss-panel-body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+/* Same layers as the host permission menu (ui-primitives MenuSurface): the
+   material paints the translucent menu fill, and the backing is the opaque
+   page color behind it. The host shows that backing only for macOS native
+   vibrancy; touch devices show it too so content cannot show through. */
+.dss-material,
+.dss-backing {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.dss-material {
+  z-index: -1;
+  background: var(--dsw-menu-surface-fill);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+}
+.dss-backing {
+  z-index: -2;
+  display: none;
+  background: var(--dsw-alias-bg-base);
+}
+@media (hover: none), (pointer: coarse) {
+  .dss-backing { display: block; }
+}
+.dss-panel-title { font-size: 13px; font-weight: 600; line-height: 20px; }
+.dss-panel-sub { margin-top: 2px; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dss-presets { display: flex; }
+.dss-preset {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) { .dss-preset:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover-accent); } }
+.dss-preset:disabled { opacity: 0.45; cursor: default; }
+.dss-preset:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+.dss-preset-time { font-size: 14px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; }
+.dss-preset-day { flex: 1; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dss-preset-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--dsw-alias-state-business-tertiary);
+  color: var(--dsw-alias-state-business-primary);
+  font-size: 11px;
+  line-height: 18px;
+}
+.dss-sep { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dss-sep::after { flex: 1; height: 0.5px; background: var(--dsw-alias-border-l2); content: ''; }
+.dss-custom { display: flex; align-items: center; gap: 6px; }
+.dss-time {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  font-size: 13px;
+}
+.dss-time:disabled { opacity: 0.55; }
+@media (pointer: coarse) {
+  /* 16px stops iOS Safari from zooming the page when the input focuses. */
+  .dss-time { font-size: 16px; }
+}
+.dss-time:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+  border-color: var(--dsw-alias-state-business-primary);
+}
+.dss-use {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .dss-use:not(:disabled):hover { background: var(--dsw-alias-button-primary-hover); }
+}
+.dss-use:disabled { opacity: 0.4; cursor: default; }
+.dss-use:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.dss-resolved { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.dss-hint { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dss-panel-warn { color: var(--dsw-alias-state-warn-label); font-size: 12px; line-height: 18px; }
+.dss-panel-error { color: var(--dsw-alias-state-error-primary); font-size: 12px; line-height: 18px; }

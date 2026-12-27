@@ -489,9 +489,8 @@ function ClockTrigger({
         "aria-haspopup": "dialog",
         "aria-expanded": open,
         "aria-busy": busy || void 0,
-        "aria-disabled": empty || void 0,
         "aria-label": t("trigger"),
-        title: empty ? t("trigger.empty") : t("trigger.tooltip"),
+        title: t("trigger.tooltip"),
         onClick: () => {
           if (submitLock.current) return;
           if (open) {
@@ -569,7 +568,6 @@ var messages = {
   zh: {
     trigger: "定时发送",
     "trigger.tooltip": "选一个时间，到点再发送输入框的内容",
-    "trigger.empty": "先在输入框里输入内容",
     "picker.title": "定时发送",
     "picker.subtitle": "到点后把输入框内容作为消息发到当前会话",
     "picker.subtitleNew": "到点后新建一条会话，只发这段内容",
@@ -594,7 +592,6 @@ var messages = {
   en: {
     trigger: "Schedule send",
     "trigger.tooltip": "Pick a time and send the composer text later",
-    "trigger.empty": "Type something in the composer first",
     "picker.title": "Schedule send",
     "picker.subtitle": "Sends the text here at the chosen time",
     "picker.subtitleNew": "Starts a new conversation with this text",

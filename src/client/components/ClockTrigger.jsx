@@ -111,9 +111,8 @@ export function ClockTrigger({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-busy={busy || undefined}
-        aria-disabled={empty || undefined}
         aria-label={t('trigger')}
-        title={empty ? t('trigger.empty') : t('trigger.tooltip')}
+        title={t('trigger.tooltip')}
         onClick={() => {
           if (submitLock.current) return
           if (open) {

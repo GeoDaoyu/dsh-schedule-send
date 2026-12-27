@@ -60,8 +60,9 @@ half only waits for the `schedule` service and keeps no state of its own.
    message: goal, scope, output, constraints.
 2. Click **Schedule send** in the composer tool row, after the access-mode
    control. It stays there on the new-session home and inside a conversation.
-   With no text (including attachments only), clicking it does nothing and no
-   time panel opens; write the task first, then click.
+   With no text (including attachments only), the entry still looks the same,
+   but clicking it does nothing: no time panel opens, no task is created, and it
+   does not ask you to type something first.
 3. The panel has a single quick time: the **next 12:00 or 18:00 in Beijing
    time** (the off-peak start on workdays). The panel shows it in your local
    time.
@@ -124,10 +125,11 @@ half only waits for the `schedule` service and keeps no state of its own.
   copy. The success report stays on the current page for about 10 seconds and
   disappears on refresh. A failed creation keeps the draft and leaves the picker
   open with the error so you can retry. Created tasks are durable.
-- **Schedule send** is always shown. With an empty or whitespace-only draft, or
-  a draft with attachments but no text, the trigger is dimmed and its tooltip
-  asks for text; clicking it does not open the time panel or create a task. If
-  the draft empties while the panel is open, the panel closes.
+- **Schedule send** is always shown and looks the same with an empty draft. With
+  an empty or whitespace-only draft, or a draft with attachments but no text,
+  clicking it is a silent no-op: no time panel opens, no task is created, and it
+  does not ask you to type text. If the draft empties while the panel is open,
+  the panel closes.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
 - Requires DSH 0.3.0-rc.2 or later within 0.3.x with

@@ -6,13 +6,13 @@
   "icon": "icon.svg",
   "author": "geodaoyu",
   "license": "MIT",
-  "homepage": "https://github.com/geodaoyu/dsh-schedule-send",
+  "homepage": "https://github.com/GeoDaoyu/dsh-schedule-send",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/geodaoyu/dsh-schedule-send.git"
+    "url": "git+https://github.com/GeoDaoyu/dsh-schedule-send.git"
   },
   "bugs": {
-    "url": "https://github.com/geodaoyu/dsh-schedule-send/issues"
+    "url": "https://github.com/GeoDaoyu/dsh-schedule-send/issues"
   },
   "keywords": [
     "deepseek-harness",

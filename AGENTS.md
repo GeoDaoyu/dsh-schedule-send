@@ -28,3 +28,7 @@ npm run check
 ## Commits
 
 Follow the repo history: Conventional Commits with an English subject (`feat:`, `fix:`, `chore:`). Leave `package.json`'s version alone for ordinary changes. A release bumps `version`, commits `chore: release x.y.z`, and tags `vX.Y.Z`.
+
+## Publishing
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/publish.yml`: it verifies that the tag matches the package version, builds, runs the tests and checks, confirms the committed bundle is current, and publishes through npm trusted publishing (GitHub OIDC). No npm token or GitHub secret is needed. The npm trusted publisher for `GeoDaoyu/dsh-schedule-send` must use workflow filename `publish.yml` and allow direct `npm publish`; a new configuration expires unless its first publish succeeds within two days. To publish an existing tag that predates the workflow, run the workflow manually from `main` and pass the tag as the `tag` input. Do not publish locally with a token.

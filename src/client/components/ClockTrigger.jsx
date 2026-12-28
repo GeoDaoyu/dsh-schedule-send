@@ -18,9 +18,10 @@ export function ClockTrigger({
   // A blank Session has nothing to continue, and more than one scheduled message
   // would otherwise all land in it. Create one Session per task instead.
   const sessionCwd = useSessions(state => state.byId?.[sessionId]?.cwd)
-  const workspaceCwd = useWorkspaces(state =>
-    (state.items ?? []).find(item => item.sessionIds.includes(sessionId))?.path)
-  const cwd = sessionCwd ?? workspaceCwd
+  const workspace = useWorkspaces(state =>
+    (state.items ?? []).find(item => item.sessionIds.includes(sessionId)))
+  const workspaceId = workspace?.workspaceId
+  const cwd = sessionCwd ?? workspace?.path
   const agentPreset = useProjection('agentPreset')
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -72,7 +73,9 @@ export function ClockTrigger({
           ? {
             kind: 'new_once',
             create: {
-              ...(cwd === undefined ? {} : { cwd }),
+              ...(workspaceId === undefined
+                ? (cwd === undefined ? {} : { cwd })
+                : { workspaceId }),
               ...(agentPreset === undefined ? {} : { agentPreset }),
             },
           }
@@ -100,7 +103,7 @@ export function ClockTrigger({
       submitLock.current = false
       setBusy(false)
     }
-  }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t])
+  }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t, workspaceId])
 
   return (
     <div className="dss-root">

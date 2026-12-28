@@ -27,7 +27,7 @@ function mountStyles() {
   return () => { tag.remove() }
 }
 
-export const inject = ['slots', 'locale', 'remote', 'remote.schedule']
+export const inject = ['slots', 'locale', 'remote', 'remote:schedule']
 
 export function apply(ctx) {
   ctx.effect(() => mountStyles(), `${NAME}: styles`)

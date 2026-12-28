@@ -406,8 +406,9 @@ function ClockTrigger({
   const attachments = useInput((state) => state.attachmentIds.length);
   const blank = useSession((state) => state.blank);
   const sessionCwd = useSessions((state) => state.byId?.[sessionId]?.cwd);
-  const workspaceCwd = useWorkspaces((state) => (state.items ?? []).find((item) => item.sessionIds.includes(sessionId))?.path);
-  const cwd = sessionCwd ?? workspaceCwd;
+  const workspace = useWorkspaces((state) => (state.items ?? []).find((item) => item.sessionIds.includes(sessionId)));
+  const workspaceId = workspace?.workspaceId;
+  const cwd = sessionCwd ?? workspace?.path;
   const agentPreset = useProjection("agentPreset");
   const [open, setOpen] = (0, import_react3.useState)(false);
   const [busy, setBusy] = (0, import_react3.useState)(false);
@@ -451,7 +452,7 @@ function ClockTrigger({
         target: blank ? {
           kind: "new_once",
           create: {
-            ...cwd === void 0 ? {} : { cwd },
+            ...workspaceId === void 0 ? cwd === void 0 ? {} : { cwd } : { workspaceId },
             ...agentPreset === void 0 ? {} : { agentPreset }
           }
         } : { kind: "session", sessionId }
@@ -478,7 +479,7 @@ function ClockTrigger({
       submitLock.current = false;
       setBusy(false);
     }
-  }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t]);
+  }, [agentPreset, attachments, blank, ctx, cwd, draft, inputActions, sessionId, t, workspaceId]);
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dss-root", children: [
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
       "button",
@@ -643,7 +644,7 @@ function mountStyles() {
     tag.remove();
   };
 }
-var inject = ["slots", "locale", "remote", "remote.schedule"];
+var inject = ["slots", "locale", "remote", "remote:schedule"];
 function apply(ctx) {
   ctx.effect(() => mountStyles(), `${NAME}: styles`);
   ctx.effect(() => ctx.locale.register(NS, messages), `${NAME}: dictionaries`);

@@ -107,8 +107,9 @@ half only waits for the `schedule` service and keeps no state of its own.
   tasks.
 - The delivery target follows the composer: an existing conversation receives
   the message in place, while a task scheduled from the new-session home creates
-  its own conversation at delivery (same preset). Several messages scheduled at
-  the same moment in one workspace therefore stay in separate conversations.
+  its own conversation at delivery (same workspace and preset). Several messages
+  scheduled at the same moment in one workspace therefore stay in separate
+  conversations.
 - Text only: attachments are not scheduled (the picker flags "Attachments will
   not be included"), and `/` commands or `@` references travel as plain text
   instead of running or resolving.
@@ -132,7 +133,7 @@ half only waits for the `schedule` service and keeps no state of its own.
   the panel closes.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
-- Requires DSH 0.3.0-rc.2 or later within 0.3.x with
+- Requires DSH 0.4.0-rc.1 or later within 0.4.x with
   `@deepseek-ai/dsh-schedule` present (shipped by `dsh-base` and `dsh-web-app`).
   Without that service the composer control does not appear.
 

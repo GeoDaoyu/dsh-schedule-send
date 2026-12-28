@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This is a DSH 0.3.x Web plugin. It turns the current composer draft into a one-shot `@deepseek-ai/dsh-schedule` task for a chosen wall-clock time, without spending a model turn to register it. The browser source is split under `src/client`; `scripts/build.mjs` (esbuild, a dev dependency only) bundles it into the single `client.js` the DSH loader serves. Unit tests use node:test.
+This is a DSH 0.4.x Web plugin. It turns the current composer draft into a one-shot `@deepseek-ai/dsh-schedule` task for a chosen wall-clock time, without spending a model turn to register it. The browser source is split under `src/client`; `scripts/build.mjs` (esbuild, a dev dependency only) bundles it into the single `client.js` the DSH loader serves. Unit tests use node:test.
 
 User-visible behavior and limits live in [README.md](README.md) and [README.en.md](README.en.md). Update both when behavior changes.
 
@@ -11,7 +11,7 @@ User-visible behavior and limits live in [README.md](README.md) and [README.en.m
 - Choosing a time creates the task immediately: the picker's time button calls `ctx.remote.schedule.create` directly, clears the draft on success, and reports in the dock slot. There is no staging state. The composer's own Send keeps its normal meaning and runs now.
 - The trigger always stays in the composer tool row and never looks disabled. With an empty or whitespace-only text draft (attachment-only counts too), a click is a silent no-op: no picker, task, notice, or `aria-disabled` state. If the draft empties while the picker is open, close it. A successful schedule restores focus to the trigger. Keeping the trigger mounted avoids layout flashing.
 - Quick times are the next 12:00 or 18:00 on the Beijing clock (fixed UTC+8), displayed in local time. The task stores the chosen date and time with the browser's IANA `time_zone`. The quick pick does not check working days, holidays, or whether it is currently off-peak; add no calendar logic silently. Custom times are capped at 24 hours ahead.
-- Existing sessions target `{ kind: 'session', sessionId }`; a new-session home targets `{ kind: 'new_once', create: { cwd, agentPreset } }`. Preserve both.
+- Existing sessions target `{ kind: 'session', sessionId }`; a new-session home targets `{ kind: 'new_once', create: { workspaceId, agentPreset } }` (with `cwd` as the fallback when no Workspace is selected). Preserve both.
 - Only text is delivered: attachments are excluded and `/` and `@` remain plain text. Tasks are one-shot `at` tasks; recurring schedules belong to the Automation page, not here.
 - UI copy is in `src/client/messages.js` (`zh` and `en` dictionaries) and plugin-manager metadata in `locale/zh.json` and `locale/en.json`. Keep both languages in sync. `docs/picker.png` and `docs/scheduled.png` must match the current trigger placement, picker copy, and result bar; update them when they change.
 

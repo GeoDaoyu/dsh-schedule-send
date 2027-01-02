@@ -237,6 +237,7 @@ function TimePanel({
   anchorRef,
   t,
   blank,
+  empty,
   attachments,
   busy,
   failure,
@@ -266,6 +267,17 @@ function TimePanel({
   (0, import_react2.useEffect)(() => {
     place();
   }, [custom, place]);
+  (0, import_react2.useEffect)(() => {
+    const panel = panelRef.current;
+    if (panel === null || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      place();
+    });
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+    };
+  }, [place]);
   (0, import_react2.useEffect)(() => {
     const onViewportChange = () => {
       place();
@@ -324,6 +336,7 @@ function TimePanel({
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-panel-title", children: t("picker.title") }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-panel-sub", children: t(blank ? "picker.subtitleNew" : "picker.subtitle") })
             ] }),
+            empty ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-panel-warn", role: "status", children: t("picker.noContent") }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-presets", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
               "button",
               {
@@ -380,7 +393,7 @@ function TimePanel({
             customAt === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-resolved", children: t("picker.resolved", { when: whenText(customAt, now, t) }) }),
             attachments > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-panel-warn", children: t("picker.attachments") }) : null,
             failure === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-panel-error", role: "alert", title: failure.detail, children: failure.text }),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-hint", role: busy ? "status" : void 0, children: busy ? t("picker.busy") : t("picker.hint") })
+            empty && !busy ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dss-hint", role: busy ? "status" : void 0, children: busy ? t("picker.busy") : t("picker.hint") })
           ] })
         ]
       }
@@ -424,9 +437,6 @@ function ClockTrigger({
     setFailure(void 0);
   }, [sessionId]);
   const empty = draft.trim() === "";
-  (0, import_react3.useEffect)(() => {
-    if (open && empty) setOpen(false);
-  }, [empty, open]);
   const close = (0, import_react3.useCallback)(() => {
     if (submitLock.current) return false;
     setOpen(false);
@@ -498,7 +508,6 @@ function ClockTrigger({
             setOpen(false);
             return;
           }
-          if (empty) return;
           setFailure(void 0);
           setOpen(true);
         },
@@ -514,6 +523,7 @@ function ClockTrigger({
         anchorRef,
         t,
         blank,
+        empty,
         attachments,
         busy,
         failure,
@@ -572,6 +582,7 @@ var messages = {
     "picker.title": "定时发送",
     "picker.subtitle": "到点后把输入框内容作为消息发到当前会话",
     "picker.subtitleNew": "到点后新建一条会话，只发这段内容",
+    "picker.noContent": "没有输入内容，写好后才能安排发送",
     "picker.today": "今天",
     "picker.tomorrow": "明天",
     "picker.other": "其他时间",
@@ -596,6 +607,7 @@ var messages = {
     "picker.title": "Schedule send",
     "picker.subtitle": "Sends the text here at the chosen time",
     "picker.subtitleNew": "Starts a new conversation with this text",
+    "picker.noContent": "Nothing to send yet. Write a message first, then schedule it.",
     "picker.today": "Today",
     "picker.tomorrow": "Tomorrow",
     "picker.other": "Another time",

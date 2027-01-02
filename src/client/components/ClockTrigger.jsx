@@ -40,12 +40,6 @@ export function ClockTrigger({
 
   const empty = draft.trim() === ''
 
-  useEffect(() => {
-    // A picker with no draft has nothing to schedule. Close it so a later
-    // edit cannot leave a stale time selection sitting open.
-    if (open && empty) setOpen(false)
-  }, [empty, open])
-
   const close = useCallback(() => {
     if (submitLock.current) return false
     setOpen(false)
@@ -54,6 +48,8 @@ export function ClockTrigger({
 
   const schedule = useCallback(async at => {
     const text = draft.trim()
+    // Without text, choosing a time stays a silent no-op. The open picker
+    // already explains the missing draft, so first-time users still see it.
     if (text === '' || submitLock.current) return
     if (at <= Date.now()) {
       setFailure({ text: t('picker.expired') })
@@ -122,7 +118,6 @@ export function ClockTrigger({
             setOpen(false)
             return
           }
-          if (empty) return
           setFailure(undefined)
           setOpen(true)
         }}
@@ -136,6 +131,7 @@ export function ClockTrigger({
             anchorRef={anchorRef}
             t={t}
             blank={blank}
+            empty={empty}
             attachments={attachments}
             busy={busy}
             failure={failure}

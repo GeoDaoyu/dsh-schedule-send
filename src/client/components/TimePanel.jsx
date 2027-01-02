@@ -9,7 +9,7 @@ import { clockText, dayWord, fromTimeInput, nextOffPeakStart, whenText } from '.
  * @param props - the trigger ref, copy, draft state, scheduling state, and callbacks.
  */
 export function TimePanel({
-  anchorRef, t, blank, attachments, busy, failure, onSchedule, onClose,
+  anchorRef, t, blank, empty, attachments, busy, failure, onSchedule, onClose,
 }) {
   const panelRef = useRef(null)
   const firstPresetRef = useRef(null)
@@ -33,6 +33,16 @@ export function TimePanel({
   useLayoutEffect(() => { place() }, [place])
 
   useEffect(() => { place() }, [custom, place])
+
+  useEffect(() => {
+    // Status and error rows can change the panel height while it stays open.
+    // Keep the anchored position correct as those rows appear or disappear.
+    const panel = panelRef.current
+    if (panel === null || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => { place() })
+    observer.observe(panel)
+    return () => { observer.disconnect() }
+  }, [place])
 
   useEffect(() => {
     const onViewportChange = () => { place() }
@@ -97,6 +107,9 @@ export function TimePanel({
           <div className="dss-panel-title">{t('picker.title')}</div>
           <div className="dss-panel-sub">{t(blank ? 'picker.subtitleNew' : 'picker.subtitle')}</div>
         </div>
+        {empty
+          ? <div className="dss-panel-warn" role="status">{t('picker.noContent')}</div>
+          : null}
         <div className="dss-presets">
           <button
             ref={firstPresetRef}
@@ -154,9 +167,15 @@ export function TimePanel({
               {failure.text}
             </div>
           )}
-        <div className="dss-hint" role={busy ? 'status' : undefined}>
-          {busy ? t('picker.busy') : t('picker.hint')}
-        </div>
+        {/* The empty-draft warning replaces the normal action hint; keeping both
+            would promise a task that choosing a time cannot create yet. */}
+        {empty && !busy
+          ? null
+          : (
+            <div className="dss-hint" role={busy ? 'status' : undefined}>
+              {busy ? t('picker.busy') : t('picker.hint')}
+            </div>
+          )}
       </div>
     </div>,
     document.body,

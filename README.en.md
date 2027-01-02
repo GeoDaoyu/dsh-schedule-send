@@ -60,9 +60,12 @@ half only waits for the `schedule` service and keeps no state of its own.
    message: goal, scope, output, constraints.
 2. Click **Schedule send** in the composer tool row, after the access-mode
    control. It stays there on the new-session home and inside a conversation.
-   With no text (including attachments only), the entry still looks the same,
-   but clicking it does nothing: no time panel opens, no task is created, and it
-   does not ask you to type something first.
+   With no text (including attachments only), the entry still looks the same and
+   still opens the panel. The panel shows a yellow "Nothing to send yet. Write a
+   message first, then schedule it." status. Choosing a time or pressing
+   **Schedule** while the draft is still empty is a silent no-op: no task is
+   created and no error is shown. Write the message in the composer, then choose
+   a time.
 3. The panel has a single quick time: the **next 12:00 or 18:00 in Beijing
    time** (the off-peak start on workdays). The panel shows it in your local
    time.
@@ -128,9 +131,12 @@ half only waits for the `schedule` service and keeps no state of its own.
   open with the error so you can retry. Created tasks are durable.
 - **Schedule send** is always shown and looks the same with an empty draft. With
   an empty or whitespace-only draft, or a draft with attachments but no text,
-  clicking it is a silent no-op: no time panel opens, no task is created, and it
-  does not ask you to type text. If the draft empties while the panel is open,
-  the panel closes.
+  clicking it opens the time panel with a yellow "Nothing to send yet. Write a
+  message first, then schedule it." status. Choosing a quick time or pressing
+  **Schedule** while the draft is still empty is a silent no-op: no task is
+  created and no error appears. Once you have written text and reopen the
+  picker, the status is gone and you can schedule normally. If the draft becomes
+  empty while the picker is open, the picker stays open and shows the status.
 - The Host must be running to deliver. An occurrence that comes due while the
   Host is stopped is delivered once on the next start.
 - Requires DSH 0.4.0-rc.1 or later within 0.4.x with
